@@ -32,6 +32,8 @@
   #uvod h1 { color: #FFE000; font-size: 64px; margin: 0; }
   #uvod p { font-size: 40px; margin: 0; }
 </style>
+<!-- Statistika návštěv (GoatCounter): jen počet otevření, bez cookies a bez osobních údajů -->
+<script data-goatcounter="https://jiripallas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div id="uvod" role="button" tabindex="0">
@@ -212,7 +214,8 @@ async function hrajZpravy(p, uvod = "") {   // vždy nejnovější relace (např
   let dily;
   try { dily = await nactiDily(p); } catch (e) { dily = []; }
   if (!dily.length) { rekni((uvod + " " + p.nazev + " se teď nepodařilo načíst.").trim()); return; }
-  const d = Object.assign({}, dily[0], { podcastUrl: p.url, podcast: p.nazev });
+  const nejnovejsi = dily.reduce((n, x) => ((x.datum || 0) > (n.datum || 0) ? x : n), dily[0]);   // nejnovější podle data
+  const d = Object.assign({}, nejnovejsi, { podcastUrl: p.url, podcast: p.nazev });
   let kdy = "";
   if (d.datum) { const t = new Date(d.datum * 1000); kdy = ` z ${t.getHours()} hodin` + (t.getMinutes() ? ` ${t.getMinutes()} minut` : ""); }
   hraj(Object.assign(d, { nazev: p.nazev + kdy }), uvod);
